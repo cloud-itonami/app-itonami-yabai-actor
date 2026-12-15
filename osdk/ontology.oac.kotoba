@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-yabai-actor
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.yabaithreatintel.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-yabai-actor")
+  (:iri-base "https://itonami.cloud/ns/yabai-threat-intel#")
+
+  (class :yabai-threat-intel/MaliciousInfrastructure
+    (:extends [:kotoba/Resource])
+    (:implements [:yabai-threat-intel/DomainGovernedArtifact])
+    (:primary-key :yabai-threat-intel/entityId)
+    (:required [:yabai-threat-intel/entityId :yabai-threat-intel/domainName :yabai-threat-intel/ipAddress :yabai-threat-intel/firstSeen :yabai-threat-intel/lastSeen :yabai-threat-intel/riskScore :yabai-threat-intel/isActive :yabai-threat-intel/campaignId :yabai-threat-intel/resultId :yabai-threat-intel/assessmentId])
+    (:invariant "Every YabaiEntity must have a non-empty domainName or ipAddress and a firstSeen timestamp.")
+    (:meaning "Core entity representing any tracked adversarial infrastructure node within the Itonami threat graph."))
+
+  (class :yabai-threat-intel/CertificateTransparencyWatch
+    (:extends [:kotoba/Resource])
+    (:implements [:yabai-threat-intel/DomainGovernedArtifact])
+    (:primary-key :yabai-threat-intel/watchId)
+    (:required [:yabai-threat-intel/watchId :yabai-threat-intel/feedName :yabai-threat-intel/watchWindow :yabai-threat-intel/certificateCount :yabai-threat-intel/lastTick :yabai-threat-intel/isWorldwide :yabai-threat-intel/entityId])
+    (:invariant "A WatchFeed must have a unique feedName and watchWindow combination; certificateCount must be non-negative.")
+    (:meaning "Represents a named certificate transparency feed with a defined observation window and worldwide scope."))
+
+  (class :yabai-threat-intel/PhishingCampaign
+    (:extends [:kotoba/Resource])
+    (:implements [:yabai-threat-intel/DomainGovernedArtifact])
+    (:primary-key :yabai-threat-intel/campaignId)
+    (:required [:yabai-threat-intel/campaignId :yabai-threat-intel/campaignType :yabai-threat-intel/impersonatedBrand :yabai-threat-intel/sampleCount :yabai-threat-intel/firstObserved :yabai-threat-intel/isGftdRelated :yabai-threat-intel/publicationId])
+    (:invariant "CampaignVector must be one of: email, sms, web.")
+    (:meaning "Classifies the delivery mechanism of a phishing campaign into email, sms, or web channels."))
+
+  (class :yabai-threat-intel/ClassificationResult
+    (:extends [:kotoba/Resource])
+    (:implements [:yabai-threat-intel/DomainGovernedArtifact])
+    (:primary-key :yabai-threat-intel/resultId)
+    (:required [:yabai-threat-intel/resultId :yabai-threat-intel/sourceChunkId :yabai-threat-intel/classificationLabel :yabai-threat-intel/confidenceScore :yabai-threat-intel/classifiedAt :yabai-threat-intel/requiresReview])
+    (:invariant "ClassificationLabel confidenceScore must be in [0.0, 1.0]; requiresReview must be true when confidenceScore < 0.7.")
+    (:meaning "Structured label assigned by the yabai-classify profile to a chunk of threat data."))
+
+  (class :yabai-threat-intel/MaturityAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:yabai-threat-intel/DomainGovernedArtifact])
+    (:primary-key :yabai-threat-intel/assessmentId)
+    (:required [:yabai-threat-intel/assessmentId :yabai-threat-intel/targetEntityId :yabai-threat-intel/maturityScore :yabai-threat-intel/assessmentDate :yabai-threat-intel/radicleMirrorStatus :yabai-threat-intel/isPassing])
+    (:invariant "MaturityFitness maturityScore must be in [0.0, 1.0]; isPassing must be true only when maturityScore >= 0.8.")
+    (:meaning "Encapsulates the fitness function result for an entity's operational maturity per ADR-0005."))
+
+  (class :yabai-threat-intel/HoneypotPublication
+    (:extends [:kotoba/Resource])
+    (:implements [:yabai-threat-intel/DomainGovernedArtifact])
+    (:primary-key :yabai-threat-intel/publicationId)
+    (:required [:yabai-threat-intel/publicationId :yabai-threat-intel/workflowRunId :yabai-threat-intel/publishedAt :yabai-threat-intel/artifactCount :yabai-threat-intel/residencyRegion :yabai-threat-intel/isPublished])
+    (:invariant "ResidencyBoundary residencyRegion must be a valid Cloudflare region code; isPublished must be false if residency check fails.")
+    (:meaning "Enforces geographic residency constraints on honeypot publications per ADR-0006."))
+
+  (relation :yabai-threat-intel/infrastructureWatched
+    (:from :yabai-threat-intel/MaliciousInfrastructure)
+    (:to :yabai-threat-intel/CertificateTransparencyWatch)
+    (:foreign-key :yabai-threat-intel/entityId))
+
+  (relation :yabai-threat-intel/campaignUsesInfrastructure
+    (:from :yabai-threat-intel/PhishingCampaign)
+    (:to :yabai-threat-intel/MaliciousInfrastructure)
+    (:foreign-key :yabai-threat-intel/campaignId))
+
+  (relation :yabai-threat-intel/classificationOfInfrastructure
+    (:from :yabai-threat-intel/ClassificationResult)
+    (:to :yabai-threat-intel/MaliciousInfrastructure)
+    (:foreign-key :yabai-threat-intel/resultId))
+
+  (relation :yabai-threat-intel/maturityAssessesEntity
+    (:from :yabai-threat-intel/MaturityAssessment)
+    (:to :yabai-threat-intel/MaliciousInfrastructure)
+    (:foreign-key :yabai-threat-intel/assessmentId))
+
+  (relation :yabai-threat-intel/honeypotPublishesCampaign
+    (:from :yabai-threat-intel/HoneypotPublication)
+    (:to :yabai-threat-intel/PhishingCampaign)
+    (:foreign-key :yabai-threat-intel/publicationId))
+
+  (action :yabai-threat-intel/flag-infrastructure
+    (:target :yabai-threat-intel/MaliciousInfrastructure)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a malicious infrastructure entity as active and increments its risk score based on new observations."))
+
+  (action :yabai-threat-intel/run-ct-watch-tick
+    (:target :yabai-threat-intel/CertificateTransparencyWatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers a single polling tick against the specified CT feed, updating certificateCount and lastTick."))
+
+  (action :yabai-threat-intel/classify-chunk
+    (:target :yabai-threat-intel/ClassificationResult)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Dispatches a data chunk to the yabai-classify Hermes profile for automated threat classification."))
+
+  (action :yabai-threat-intel/score-phishing-campaign
+    (:target :yabai-threat-intel/PhishingCampaign)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Applies the brand-impersonation scorer per ADR-0003 to compute a campaign-level risk aggregate."))
+
+  (action :yabai-threat-intel/publish-honeypot
+    (:target :yabai-threat-intel/HoneypotPublication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates the Cloudflare honeypot publication workflow respecting residency boundaries per ADR-0006."))
+
+  (action :yabai-threat-intel/assess-maturity
+    (:target :yabai-threat-intel/MaturityAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the maturity fitness function against a tracked entity and records the radicle-mirror alignment status."))
+
+)
