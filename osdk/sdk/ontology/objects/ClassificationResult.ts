@@ -17,30 +17,39 @@ import type {
 
 export namespace ClassificationResult {
   export type PropertyKeys =
-    | 'classificationLabel'
+    | 'assignedCategory'
+    | 'canonicalTargetId'
     | 'classifiedAt'
-    | 'confidenceScore'
+    | 'confidence'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'requiresReview'
-    | 'resultId'
-    | 'sourceChunkId'
+    | 'sourceFile'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly classificationResults: MaliciousInfrastructure.ObjectSet;
+    readonly classifiedIndicators: MaliciousInfrastructure.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClassificationLabel'
+     *   display name: 'AssignedCategory'
      */
-    readonly classificationLabel: $PropType['string'] | undefined;
+    readonly assignedCategory: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +59,9 @@ export namespace ClassificationResult {
     /**
      *   property status: active
      *
-     *   display name: 'ConfidenceScore'
+     *   display name: 'Confidence'
      */
-    readonly confidenceScore: $PropType['double'] | undefined;
+    readonly confidence: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -68,6 +77,12 @@ export namespace ClassificationResult {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -80,21 +95,27 @@ export namespace ClassificationResult {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RequiresReview'
      */
     readonly requiresReview: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResultId'
+     *   display name: 'SourceFile'
      */
-    readonly resultId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'SourceChunkId'
-     */
-    readonly sourceChunkId: $PropType['string'] | undefined;
+    readonly sourceFile: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface ClassificationResult extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ClassificationResult';
-  primaryKeyApiName: 'resultId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ClassificationResult.ObjectSet;
     props: ClassificationResult.Props;
     linksType: ClassificationResult.Links;
     strictProps: ClassificationResult.StrictProps;
-    requiredProps: 'resultId';
+    requiredProps: 'entityId';
     apiName: 'ClassificationResult';
-    description: 'Output of the yabai-classify Hermes profile applied to a chunk of threat data, producing structured labels and confidence scores.';
+    description: 'The output of a chunk-level classification pass assigning threat categories and confidence to ingested Kotoba EDN records.';
     displayName: 'Classification Result';
     icon: {
       type: 'blueprint';
@@ -146,24 +167,30 @@ export interface ClassificationResult extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      classificationResults: $ObjectMetadata.Link<MaliciousInfrastructure, true>;
+      classifiedIndicators: $ObjectMetadata.Link<MaliciousInfrastructure, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'resultId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ClassificationLabel'
+       *   display name: 'AssignedCategory'
        */
-      classificationLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      assignedCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +200,9 @@ export interface ClassificationResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConfidenceScore'
+       *   display name: 'Confidence'
        */
-      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      confidence: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,6 +218,12 @@ export interface ClassificationResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,21 +236,27 @@ export interface ClassificationResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RequiresReview'
        */
       requiresReview: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResultId'
+       *   display name: 'SourceFile'
        */
-      resultId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SourceChunkId'
-       */
-      sourceChunkId: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceFile: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface ClassificationResult extends $ObjectTypeDefinition {
     };
     rid: 'ri.ClassificationResult';
     status: 'ACTIVE';
-    titleProperty: 'resultId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const ClassificationResult = {
   type: 'object',
   apiName: 'ClassificationResult',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'resultId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ClassificationResult',

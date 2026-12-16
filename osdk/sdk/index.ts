@@ -14,9 +14,11 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   CertificateTransparencyWatch,
   ClassificationResult,
+  RepositoryAnchor,
   HoneypotPublication,
   MaliciousInfrastructure,
   MaturityAssessment,
+  SekaiShushuDomain,
   PhishingCampaign,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

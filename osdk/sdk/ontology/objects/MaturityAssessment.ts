@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MaliciousInfrastructure } from './MaliciousInfrastructure.js';
+import type { CertificateTransparencyWatch } from './CertificateTransparencyWatch.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,39 @@ import type {
 
 export namespace MaturityAssessment {
   export type PropertyKeys =
+    | 'adrComplianceCount'
+    | 'adrTotalCount'
     | 'assessmentDate'
-    | 'assessmentId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPassing'
-    | 'maturityScore'
-    | 'radicleMirrorStatus'
-    | 'targetEntityId'
+    | 'ontologyVerificationState'
+    | 'overallScore'
+    | 'radicleMirrorSynced'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly maturityAssessments: MaliciousInfrastructure.ObjectSet;
+    readonly coveredWatches: CertificateTransparencyWatch.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AdrComplianceCount'
+     */
+    readonly adrComplianceCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AdrTotalCount'
+     */
+    readonly adrTotalCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -44,9 +59,9 @@ export namespace MaturityAssessment {
     /**
      *   property status: active
      *
-     *   display name: 'AssessmentId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assessmentId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,6 +77,12 @@ export namespace MaturityAssessment {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +95,27 @@ export namespace MaturityAssessment {
     /**
      *   property status: active
      *
-     *   display name: 'IsPassing'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPassing: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaturityScore'
+     *   display name: 'OverallScore'
      */
-    readonly maturityScore: $PropType['double'] | undefined;
+    readonly overallScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RadicleMirrorStatus'
+     *   display name: 'RadicleMirrorSynced'
      */
-    readonly radicleMirrorStatus: $PropType['string'] | undefined;
+    readonly radicleMirrorSynced: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetEntityId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetEntityId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface MaturityAssessment extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MaturityAssessment';
-  primaryKeyApiName: 'assessmentId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MaturityAssessment.ObjectSet;
     props: MaturityAssessment.Props;
     linksType: MaturityAssessment.Links;
     strictProps: MaturityAssessment.StrictProps;
-    requiredProps: 'assessmentId';
+    requiredProps: 'entityId';
     apiName: 'MaturityAssessment';
-    description: 'A fitness-function evaluation of a tracked entity or pipeline per ADR-0005, measuring operational maturity and radicle-mirror alignment.';
+    description: "A scored evaluation of the Yabai actor pipeline's operational maturity using the radicle fitness function and ADR compliance checks.";
     displayName: 'Maturity Assessment';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,30 @@ export interface MaturityAssessment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      maturityAssessments: $ObjectMetadata.Link<MaliciousInfrastructure, true>;
+      coveredWatches: $ObjectMetadata.Link<CertificateTransparencyWatch, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'assessmentId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AdrComplianceCount'
+       */
+      adrComplianceCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AdrTotalCount'
+       */
+      adrTotalCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,9 +200,9 @@ export interface MaturityAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssessmentId'
+       *   display name: 'CanonicalTargetId'
        */
-      assessmentId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,6 +218,12 @@ export interface MaturityAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +236,27 @@ export interface MaturityAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPassing'
+       *   display name: 'OntologyVerificationState'
        */
-      isPassing: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaturityScore'
+       *   display name: 'OverallScore'
        */
-      maturityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      overallScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RadicleMirrorStatus'
+       *   display name: 'RadicleMirrorSynced'
        */
-      radicleMirrorStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      radicleMirrorSynced: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetEntityId'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface MaturityAssessment extends $ObjectTypeDefinition {
     };
     rid: 'ri.MaturityAssessment';
     status: 'ACTIVE';
-    titleProperty: 'assessmentId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const MaturityAssessment = {
   type: 'object',
   apiName: 'MaturityAssessment',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'assessmentId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MaturityAssessment',
