@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace classifyChunk {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    classificationLabel: {
-      displayName: 'ClassificationLabel';
+    assignedCategory: {
+      displayName: 'AssignedCategory';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     classifiedAt: {
@@ -23,8 +29,8 @@ export namespace classifyChunk {
       nullable: true;
       type: 'timestamp';
     };
-    confidenceScore: {
-      displayName: 'ConfidenceScore';
+    confidence: {
+      displayName: 'Confidence';
       multiplicity: false;
       nullable: false;
       type: 'double';
@@ -41,6 +47,12 @@ export namespace classifyChunk {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,20 +65,26 @@ export namespace classifyChunk {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     requiresReview: {
       displayName: 'RequiresReview';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    resultId: {
-      displayName: 'ResultId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    sourceChunkId: {
-      displayName: 'SourceChunkId';
+    sourceFile: {
+      displayName: 'SourceFile';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,28 +104,34 @@ export namespace classifyChunk {
   };
 
   /**
-   * Dispatches a data chunk to the yabai-classify Hermes profile for automated threat classification.
+   * Assigns a threat category and confidence score to an ingested Kotoba EDN chunk and flags for review if confidence is below threshold.
    */
   export interface Params {
-    readonly classificationLabel: ActionParam.PrimitiveType<'string'>;
+    readonly assignedCategory: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly classifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly confidenceScore: ActionParam.PrimitiveType<'double'>;
+    readonly confidence: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly requiresReview?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly resultId: ActionParam.PrimitiveType<'string'>;
-
-    readonly sourceChunkId: ActionParam.PrimitiveType<'string'>;
+    readonly sourceFile: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace classifyChunk {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Dispatches a data chunk to the yabai-classify Hermes profile for automated threat classification.
+     * Assigns a threat category and confidence score to an ingested Kotoba EDN chunk and flags for review if confidence is below threshold.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: classifyChunk.Params,
@@ -132,30 +156,33 @@ export namespace classifyChunk {
 }
 
 /**
- * Dispatches a data chunk to the yabai-classify Hermes profile for automated threat classification.
+ * Assigns a threat category and confidence score to an ingested Kotoba EDN chunk and flags for review if confidence is below threshold.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} classificationLabel
+ * @param {ActionParam.PrimitiveType<"string">} assignedCategory
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [classifiedAt]
- * @param {ActionParam.PrimitiveType<"double">} confidenceScore
+ * @param {ActionParam.PrimitiveType<"double">} confidence
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"boolean">} [requiresReview]
- * @param {ActionParam.PrimitiveType<"string">} resultId
- * @param {ActionParam.PrimitiveType<"string">} sourceChunkId
+ * @param {ActionParam.PrimitiveType<"string">} sourceFile
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface classifyChunk extends ActionDefinition<classifyChunk.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'classifyChunk';
-    description: 'Dispatches a data chunk to the yabai-classify Hermes profile for automated threat classification.';
-    displayName: 'Classify Data Chunk';
+    description: 'Assigns a threat category and confidence score to an ingested Kotoba EDN chunk and flags for review if confidence is below threshold.';
+    displayName: 'Classify Chunk';
     modifiedEntities: {
       ClassificationResult: {
         created: true;

@@ -11,29 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace flagInfrastructure {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assessmentId: {
-      displayName: 'AssessmentId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    campaignId: {
-      displayName: 'CampaignId';
+    confidenceScore: {
+      displayName: 'ConfidenceScore';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    domainName: {
-      displayName: 'DomainName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -65,14 +59,14 @@ export namespace flagInfrastructure {
       nullable: false;
       type: 'string';
     };
-    ipAddress: {
-      displayName: 'IpAddress';
+    indicatorType: {
+      displayName: 'IndicatorType';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isActivelyMalicious: {
+      displayName: 'IsActivelyMalicious';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -80,20 +74,20 @@ export namespace flagInfrastructure {
     lastSeen: {
       displayName: 'LastSeen';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    resultId: {
-      displayName: 'ResultId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    riskScore: {
-      displayName: 'RiskScore';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -110,16 +104,14 @@ export namespace flagInfrastructure {
   };
 
   /**
-   * Marks a malicious infrastructure entity as active and increments its risk score based on new observations.
+   * Marks a malicious infrastructure record as actively malicious and increments the confidence score based on new evidence.
    */
   export interface Params {
-    readonly assessmentId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly campaignId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly confidenceScore?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly domainName: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -131,15 +123,15 @@ export namespace flagInfrastructure {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly ipAddress: ActionParam.PrimitiveType<'string'>;
+    readonly indicatorType: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActivelyMalicious?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastSeen?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastSeen: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly resultId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly riskScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -149,7 +141,7 @@ export namespace flagInfrastructure {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a malicious infrastructure entity as active and increments its risk score based on new observations.
+     * Marks a malicious infrastructure record as actively malicious and increments the confidence score based on new evidence.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: flagInfrastructure.Params,
@@ -164,33 +156,32 @@ export namespace flagInfrastructure {
 }
 
 /**
- * Marks a malicious infrastructure entity as active and increments its risk score based on new observations.
+ * Marks a malicious infrastructure record as actively malicious and increments the confidence score based on new evidence.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [assessmentId]
- * @param {ActionParam.PrimitiveType<"string">} [campaignId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [confidenceScore]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} domainName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} firstSeen
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} ipAddress
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSeen]
- * @param {ActionParam.PrimitiveType<"string">} [resultId]
- * @param {ActionParam.PrimitiveType<"double">} [riskScore]
+ * @param {ActionParam.PrimitiveType<"string">} indicatorType
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActivelyMalicious]
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastSeen
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface flagInfrastructure extends ActionDefinition<flagInfrastructure.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'flagInfrastructure';
-    description: 'Marks a malicious infrastructure entity as active and increments its risk score based on new observations.';
+    description: 'Marks a malicious infrastructure record as actively malicious and increments the confidence score based on new evidence.';
     displayName: 'Flag Infrastructure';
     modifiedEntities: {
       MaliciousInfrastructure: {

@@ -11,16 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace scorePhishingCampaign {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    campaignId: {
-      displayName: 'CampaignId';
+    campaignEnd: {
+      displayName: 'CampaignEnd';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    campaignName: {
+      displayName: 'CampaignName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    campaignType: {
-      displayName: 'CampaignType';
+    campaignStart: {
+      displayName: 'CampaignStart';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,23 +41,29 @@ export namespace scorePhishingCampaign {
       nullable: false;
       type: 'timestamp';
     };
+    deliveryChannel: {
+      displayName: 'DeliveryChannel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    firstObserved: {
-      displayName: 'FirstObserved';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -59,22 +77,22 @@ export namespace scorePhishingCampaign {
       nullable: false;
       type: 'string';
     };
-    isGftdRelated: {
-      displayName: 'IsGftdRelated';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    publicationId: {
-      displayName: 'PublicationId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    sampleCount: {
-      displayName: 'SampleCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    severityLevel: {
+      displayName: 'SeverityLevel';
+      multiplicity: false;
+      nullable: true;
       type: 'integer';
     };
     updatedAt: {
@@ -92,30 +110,36 @@ export namespace scorePhishingCampaign {
   };
 
   /**
-   * Applies the brand-impersonation scorer per ADR-0003 to compute a campaign-level risk aggregate.
+   * Recalculates the severity level and confidence of a phishing campaign using brand-impersonation scorer ADR-0003.
    */
   export interface Params {
-    readonly campaignId: ActionParam.PrimitiveType<'string'>;
+    readonly campaignEnd?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly campaignType: ActionParam.PrimitiveType<'string'>;
+    readonly campaignName: ActionParam.PrimitiveType<'string'>;
+
+    readonly campaignStart?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly deliveryChannel: ActionParam.PrimitiveType<'string'>;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly firstObserved?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly impersonatedBrand: ActionParam.PrimitiveType<'string'>;
 
-    readonly isGftdRelated?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly publicationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sampleCount: ActionParam.PrimitiveType<'integer'>;
+    readonly severityLevel?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace scorePhishingCampaign {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Applies the brand-impersonation scorer per ADR-0003 to compute a campaign-level risk aggregate.
+     * Recalculates the severity level and confidence of a phishing campaign using brand-impersonation scorer ADR-0003.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: scorePhishingCampaign.Params,
@@ -140,30 +164,33 @@ export namespace scorePhishingCampaign {
 }
 
 /**
- * Applies the brand-impersonation scorer per ADR-0003 to compute a campaign-level risk aggregate.
+ * Recalculates the severity level and confidence of a phishing campaign using brand-impersonation scorer ADR-0003.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} campaignId
- * @param {ActionParam.PrimitiveType<"string">} campaignType
+ * @param {ActionParam.PrimitiveType<"timestamp">} [campaignEnd]
+ * @param {ActionParam.PrimitiveType<"string">} campaignName
+ * @param {ActionParam.PrimitiveType<"timestamp">} [campaignStart]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} deliveryChannel
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [firstObserved]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} impersonatedBrand
- * @param {ActionParam.PrimitiveType<"boolean">} [isGftdRelated]
- * @param {ActionParam.PrimitiveType<"string">} [publicationId]
- * @param {ActionParam.PrimitiveType<"integer">} sampleCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [severityLevel]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface scorePhishingCampaign extends ActionDefinition<scorePhishingCampaign.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'scorePhishingCampaign';
-    description: 'Applies the brand-impersonation scorer per ADR-0003 to compute a campaign-level risk aggregate.';
+    description: 'Recalculates the severity level and confidence of a phishing campaign using brand-impersonation scorer ADR-0003.';
     displayName: 'Score Phishing Campaign';
     modifiedEntities: {
       PhishingCampaign: {

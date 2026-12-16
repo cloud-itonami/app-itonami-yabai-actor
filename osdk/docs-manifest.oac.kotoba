@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-yabai-actor
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.yabaiactorthreatontology.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-yabai-actor")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 22316)
+    (:md/sha256 "ff526b439d09d9c493c439411837eaa89ae762c48533f246225672830fef8ddd"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/cloudflare-honeypot-runbook.md")
+    (:md/role :doc)
+    (:md/bytes 1733)
+    (:md/sha256 "66bfe78fa5d8bde66b7678b1796465b6c886ff105c225cfed0100f54852ca4a6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "reports/shinshi-http-scanner-2026-07-16.md")
+    (:md/role :doc)
+    (:md/bytes 3518)
+    (:md/sha256 "57fe00635ad7172452e2e33f784a825ed5393dd3363f9a90aa4fcedd8404df32"))
+
+)

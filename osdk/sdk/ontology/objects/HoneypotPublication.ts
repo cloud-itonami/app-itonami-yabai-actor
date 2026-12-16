@@ -17,30 +17,31 @@ import type {
 
 export namespace HoneypotPublication {
   export type PropertyKeys =
-    | 'artifactCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'publicationId'
-    | 'publishedAt'
-    | 'residencyRegion'
+    | 'ontologyVerificationState'
+    | 'probeCount'
+    | 'publicationDate'
+    | 'repositoryAnchorId'
+    | 'scannerCount'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'workflowRunId';
+    | 'validationDigest';
 
   export interface Links {
-    readonly publishedCampaigns: PhishingCampaign.ObjectSet;
+    readonly attributedCampaigns: PhishingCampaign.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly artifactCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,6 +57,12 @@ export namespace HoneypotPublication {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -68,27 +75,33 @@ export namespace HoneypotPublication {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublicationId'
+     *   display name: 'ProbeCount'
      */
-    readonly publicationId: $PropType['string'];
+    readonly probeCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublishedAt'
+     *   display name: 'PublicationDate'
      */
-    readonly publishedAt: $PropType['timestamp'] | undefined;
+    readonly publicationDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResidencyRegion'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly residencyRegion: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScannerCount'
+     */
+    readonly scannerCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +114,6 @@ export namespace HoneypotPublication {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkflowRunId'
-     */
-    readonly workflowRunId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -128,16 +135,16 @@ export interface HoneypotPublication extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'HoneypotPublication';
-  primaryKeyApiName: 'publicationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: HoneypotPublication.ObjectSet;
     props: HoneypotPublication.Props;
     linksType: HoneypotPublication.Links;
     strictProps: HoneypotPublication.StrictProps;
-    requiredProps: 'publicationId';
+    requiredProps: 'entityId';
     apiName: 'HoneypotPublication';
-    description: 'A published Cloudflare honeypot artifact per ADR-0006, tracking publication boundaries and residency constraints.';
+    description: 'A published Cloudflare honeypot artifact containing scanner-probe data and HTTP response signatures for threat attribution.';
     displayName: 'Honeypot Publication';
     icon: {
       type: 'blueprint';
@@ -146,24 +153,24 @@ export interface HoneypotPublication extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      publishedCampaigns: $ObjectMetadata.Link<PhishingCampaign, true>;
+      attributedCampaigns: $ObjectMetadata.Link<PhishingCampaign, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'publicationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactCount'
+       *   display name: 'CanonicalTargetId'
        */
-      artifactCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,6 +186,12 @@ export interface HoneypotPublication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -191,27 +204,33 @@ export interface HoneypotPublication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublicationId'
+       *   display name: 'ProbeCount'
        */
-      publicationId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      probeCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublishedAt'
+       *   display name: 'PublicationDate'
        */
-      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      publicationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResidencyRegion'
+       *   display name: 'RepositoryAnchorId'
        */
-      residencyRegion: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScannerCount'
+       */
+      scannerCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,16 +243,10 @@ export interface HoneypotPublication extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkflowRunId'
-       */
-      workflowRunId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.HoneypotPublication';
     status: 'ACTIVE';
-    titleProperty: 'publicationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +256,7 @@ export const HoneypotPublication = {
   type: 'object',
   apiName: 'HoneypotPublication',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'publicationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.HoneypotPublication',

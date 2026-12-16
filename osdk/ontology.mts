@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-yabai-actor under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,50 +128,24 @@ export const objMaliciousInfrastructure = defineObject({
   apiName: "MaliciousInfrastructure",
   displayName: "Malicious Infrastructure",
   pluralDisplayName: "Malicious Infrastructures",
-  description: "A tracked domain, IP, or hosting entity identified as part of adversarial infrastructure through passive DNS, CT monitoring, or phishing analysis.",
+  description: "A tracked piece of attacker-controlled infrastructure (domain, IP, or hosting node) identified through passive DNS, CT logs, or honeypot sweeps.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    domainName: str(),
-    ipAddress: str(),
+    indicatorType: str(),
     firstSeen: ts(),
     lastSeen: ts(),
-    riskScore: dbl(),
-    isActive: bool(),
-    campaignId: str(),
-    resultId: str(),
-    assessmentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCertificateTransparencyWatch = defineObject({
-  apiName: "CertificateTransparencyWatch",
-  displayName: "CT Watch Record",
-  pluralDisplayName: "CT Watch Records",
-  description: "A monitored certificate transparency feed entry tracking new or revoked certificates for adversarial domains.",
-  primaryKeyPropertyApiName: "watchId",
-  titlePropertyApiName: "watchId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    watchId: str(),
-    feedName: str(),
-    watchWindow: str(),
-    certificateCount: int(),
-    lastTick: ts(),
-    isWorldwide: bool(),
-    entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    confidenceScore: dbl(),
+    isActivelyMalicious: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -137,70 +155,52 @@ export const objPhishingCampaign = defineObject({
   apiName: "PhishingCampaign",
   displayName: "Phishing Campaign",
   pluralDisplayName: "Phishing Campaigns",
-  description: "A tracked phishing or smishing campaign with associated infrastructure, brand impersonation targets, and classification results.",
-  primaryKeyPropertyApiName: "campaignId",
-  titlePropertyApiName: "campaignId",
+  description: "A coordinated phishing operation tracked across brand-impersonation clusters, SMS-smishing waves, and email-gateway phishing events.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    campaignId: str(),
-    campaignType: str(),
+    entityId: str(),
+    campaignName: str(),
     impersonatedBrand: str(),
-    sampleCount: int(),
-    firstObserved: ts(),
-    isGftdRelated: bool(),
-    publicationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    deliveryChannel: str(),
+    campaignStart: ts(),
+    campaignEnd: ts(),
+    severityLevel: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objClassificationResult = defineObject({
-  apiName: "ClassificationResult",
-  displayName: "Classification Result",
-  pluralDisplayName: "Classification Results",
-  description: "Output of the yabai-classify Hermes profile applied to a chunk of threat data, producing structured labels and confidence scores.",
-  primaryKeyPropertyApiName: "resultId",
-  titlePropertyApiName: "resultId",
+export const objCertificateTransparencyWatch = defineObject({
+  apiName: "CertificateTransparencyWatch",
+  displayName: "CT Watch",
+  pluralDisplayName: "CT Watchs",
+  description: "A monitored certificate-transparency feed or watch entry tracking new TLS certificates issued for suspicious or newly registered domains.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    resultId: str(),
-    sourceChunkId: str(),
-    classificationLabel: str(),
-    confidenceScore: dbl(),
-    classifiedAt: ts(),
-    requiresReview: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMaturityAssessment = defineObject({
-  apiName: "MaturityAssessment",
-  displayName: "Maturity Assessment",
-  pluralDisplayName: "Maturity Assessments",
-  description: "A fitness-function evaluation of a tracked entity or pipeline per ADR-0005, measuring operational maturity and radicle-mirror alignment.",
-  primaryKeyPropertyApiName: "assessmentId",
-  titlePropertyApiName: "assessmentId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    assessmentId: str(),
-    targetEntityId: str(),
-    maturityScore: dbl(),
-    assessmentDate: ts(),
-    radicleMirrorStatus: str(),
-    isPassing: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    watchSource: str(),
+    watchPeriod: str(),
+    certificateCount: int(),
+    anomalyRatio: dbl(),
+    lastTick: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -210,57 +210,89 @@ export const objHoneypotPublication = defineObject({
   apiName: "HoneypotPublication",
   displayName: "Honeypot Publication",
   pluralDisplayName: "Honeypot Publications",
-  description: "A published Cloudflare honeypot artifact per ADR-0006, tracking publication boundaries and residency constraints.",
-  primaryKeyPropertyApiName: "publicationId",
-  titlePropertyApiName: "publicationId",
+  description: "A published Cloudflare honeypot artifact containing scanner-probe data and HTTP response signatures for threat attribution.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    publicationId: str(),
-    workflowRunId: str(),
-    publishedAt: ts(),
-    artifactCount: int(),
-    residencyRegion: str(),
-    isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    publicationDate: ts(),
+    scannerCount: int(),
+    probeCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkInfrastructureWatched = defineLink({
-  apiName: "infrastructureWatched",
-  one: {
-    object: objMaliciousInfrastructure,
-    metadata: {
-      apiName: "watchedInfrastructures",
-      displayName: "watchedInfrastructures",
-      pluralDisplayName: "watchedInfrastructures",
-      visibility: "NORMAL",
-    },
+export const objMaturityAssessment = defineObject({
+  apiName: "MaturityAssessment",
+  displayName: "Maturity Assessment",
+  pluralDisplayName: "Maturity Assessments",
+  description: "A scored evaluation of the Yabai actor pipeline's operational maturity using the radicle fitness function and ADR compliance checks.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    assessmentDate: ts(),
+    overallScore: dbl(),
+    adrComplianceCount: int(),
+    adrTotalCount: int(),
+    radicleMirrorSynced: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objCertificateTransparencyWatch,
-    metadata: {
-      apiName: "watchRecord",
-      displayName: "watchRecord",
-      pluralDisplayName: "watchRecord",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkCampaignUsesInfrastructure = defineLink({
-  apiName: "campaignUsesInfrastructure",
+export const objClassificationResult = defineObject({
+  apiName: "ClassificationResult",
+  displayName: "Classification Result",
+  pluralDisplayName: "Classification Results",
+  description: "The output of a chunk-level classification pass assigning threat categories and confidence to ingested Kotoba EDN records.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sourceFile: str(),
+    assignedCategory: str(),
+    confidence: dbl(),
+    classifiedAt: ts(),
+    requiresReview: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkCampaignInfrastructure = defineLink({
+  apiName: "campaignInfrastructure",
   one: {
     object: objPhishingCampaign,
     metadata: {
-      apiName: "campaignInfrastructures",
-      displayName: "campaignInfrastructures",
-      pluralDisplayName: "campaignInfrastructures",
+      apiName: "infrastructureRecords",
+      displayName: "infrastructureRecords",
+      pluralDisplayName: "infrastructureRecords",
       visibility: "NORMAL",
     },
   },
@@ -273,63 +305,40 @@ export const linkCampaignUsesInfrastructure = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "campaignId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkClassificationOfInfrastructure = defineLink({
-  apiName: "classificationOfInfrastructure",
+export const linkWatchDetectedInfrastructure = defineLink({
+  apiName: "watchDetectedInfrastructure",
   one: {
-    object: objClassificationResult,
+    object: objCertificateTransparencyWatch,
     metadata: {
-      apiName: "classificationResults",
-      displayName: "classificationResults",
-      pluralDisplayName: "classificationResults",
+      apiName: "detectedIndicators",
+      displayName: "detectedIndicators",
+      pluralDisplayName: "detectedIndicators",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objMaliciousInfrastructure,
     metadata: {
-      apiName: "infrastructureRecord",
-      displayName: "infrastructureRecord",
-      pluralDisplayName: "infrastructureRecord",
+      apiName: "watchRecord",
+      displayName: "watchRecord",
+      pluralDisplayName: "watchRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "resultId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkMaturityAssessesEntity = defineLink({
-  apiName: "maturityAssessesEntity",
-  one: {
-    object: objMaturityAssessment,
-    metadata: {
-      apiName: "maturityAssessments",
-      displayName: "maturityAssessments",
-      pluralDisplayName: "maturityAssessments",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objMaliciousInfrastructure,
-    metadata: {
-      apiName: "assessedEntity",
-      displayName: "assessedEntity",
-      pluralDisplayName: "assessedEntity",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "assessmentId",
-});
-
-export const linkHoneypotPublishesCampaign = defineLink({
-  apiName: "honeypotPublishesCampaign",
+export const linkHoneypotAttributedCampaign = defineLink({
+  apiName: "honeypotAttributedCampaign",
   one: {
     object: objHoneypotPublication,
     metadata: {
-      apiName: "publishedCampaigns",
-      displayName: "publishedCampaigns",
-      pluralDisplayName: "publishedCampaigns",
+      apiName: "attributedCampaigns",
+      displayName: "attributedCampaigns",
+      pluralDisplayName: "attributedCampaigns",
       visibility: "NORMAL",
     },
   },
@@ -342,58 +351,112 @@ export const linkHoneypotPublishesCampaign = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "publicationId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkAssessmentCoversPipeline = defineLink({
+  apiName: "assessmentCoversPipeline",
+  one: {
+    object: objMaturityAssessment,
+    metadata: {
+      apiName: "coveredWatches",
+      displayName: "coveredWatches",
+      pluralDisplayName: "coveredWatches",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCertificateTransparencyWatch,
+    metadata: {
+      apiName: "assessmentRecord",
+      displayName: "assessmentRecord",
+      pluralDisplayName: "assessmentRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkClassificationOfInfrastructure = defineLink({
+  apiName: "classificationOfInfrastructure",
+  one: {
+    object: objClassificationResult,
+    metadata: {
+      apiName: "classifiedIndicators",
+      displayName: "classifiedIndicators",
+      pluralDisplayName: "classifiedIndicators",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMaliciousInfrastructure,
+    metadata: {
+      apiName: "classificationRecord",
+      displayName: "classificationRecord",
+      pluralDisplayName: "classificationRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "yabaiActorThreatOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "yabaiActorThreatOntologyGovernedRecords",
+      displayName: "yabaiActorThreatOntologyGovernedRecords",
+      pluralDisplayName: "yabaiActorThreatOntologyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMaliciousInfrastructure,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "yabaiActorThreatOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "yabaiActorThreatOntologyDomainItems",
+      displayName: "yabaiActorThreatOntologyDomainItems",
+      pluralDisplayName: "yabaiActorThreatOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMaliciousInfrastructure,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionFlagInfrastructure = defineCreateObjectAction({
   objectType: objMaliciousInfrastructure,
   apiName: "flag-infrastructure",
   displayName: "Flag Infrastructure",
-  description: "Marks a malicious infrastructure entity as active and increments its risk score based on new observations.",
+  description: "Marks a malicious infrastructure record as actively malicious and increments the confidence score based on new evidence.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    domainName: reqStr(),
-    ipAddress: reqStr(),
+    indicatorType: reqStr(),
     firstSeen: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRunCtWatchTick = defineCreateObjectAction({
-  objectType: objCertificateTransparencyWatch,
-  apiName: "run-ct-watch-tick",
-  displayName: "Run CT Watch Tick",
-  description: "Triggers a single polling tick against the specified CT feed, updating certificateCount and lastTick.",
-  status: "active",
-  parameterConfiguration: {
-    watchId: reqStr(),
-    feedName: reqStr(),
-    watchWindow: reqStr(),
-    certificateCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionClassifyChunk = defineCreateObjectAction({
-  objectType: objClassificationResult,
-  apiName: "classify-chunk",
-  displayName: "Classify Data Chunk",
-  description: "Dispatches a data chunk to the yabai-classify Hermes profile for automated threat classification.",
-  status: "active",
-  parameterConfiguration: {
-    resultId: reqStr(),
-    sourceChunkId: reqStr(),
-    classificationLabel: reqStr(),
-    confidenceScore: reqDbl(),
+    lastSeen: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -406,13 +469,32 @@ export const actionScorePhishingCampaign = defineCreateObjectAction({
   objectType: objPhishingCampaign,
   apiName: "score-phishing-campaign",
   displayName: "Score Phishing Campaign",
-  description: "Applies the brand-impersonation scorer per ADR-0003 to compute a campaign-level risk aggregate.",
+  description: "Recalculates the severity level and confidence of a phishing campaign using brand-impersonation scorer ADR-0003.",
   status: "active",
   parameterConfiguration: {
-    campaignId: reqStr(),
-    campaignType: reqStr(),
+    entityId: reqStr(),
+    campaignName: reqStr(),
     impersonatedBrand: reqStr(),
-    sampleCount: reqInt(),
+    deliveryChannel: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunCtWatchTick = defineCreateObjectAction({
+  objectType: objCertificateTransparencyWatch,
+  apiName: "run-ct-watch-tick",
+  displayName: "Run CT Watch Tick",
+  description: "Executes a single ct-watch-tick cycle, fetching new certificates and updating anomaly ratios and last-tick timestamps.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    watchSource: reqStr(),
+    watchPeriod: reqStr(),
+    certificateCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -425,13 +507,13 @@ export const actionPublishHoneypot = defineCreateObjectAction({
   objectType: objHoneypotPublication,
   apiName: "publish-honeypot",
   displayName: "Publish Honeypot",
-  description: "Initiates the Cloudflare honeypot publication workflow respecting residency boundaries per ADR-0006.",
+  description: "Promotes a honeypot publication from draft to published state, validating the egress-permitted gate and validation digest.",
   status: "active",
   parameterConfiguration: {
-    publicationId: reqStr(),
-    workflowRunId: reqStr(),
-    publishedAt: reqTs(),
-    artifactCount: reqInt(),
+    entityId: reqStr(),
+    publicationDate: reqTs(),
+    scannerCount: reqInt(),
+    probeCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -444,13 +526,32 @@ export const actionAssessMaturity = defineCreateObjectAction({
   objectType: objMaturityAssessment,
   apiName: "assess-maturity",
   displayName: "Assess Maturity",
-  description: "Runs the maturity fitness function against a tracked entity and records the radicle-mirror alignment status.",
+  description: "Runs the radicle fitness function to compute an overall maturity score and check ADR compliance across all tracked ADRs.",
   status: "active",
   parameterConfiguration: {
-    assessmentId: reqStr(),
-    targetEntityId: reqStr(),
-    maturityScore: reqDbl(),
+    entityId: reqStr(),
     assessmentDate: reqTs(),
+    overallScore: reqDbl(),
+    adrComplianceCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionClassifyChunk = defineCreateObjectAction({
+  objectType: objClassificationResult,
+  apiName: "classify-chunk",
+  displayName: "Classify Chunk",
+  description: "Assigns a threat category and confidence score to an ingested Kotoba EDN chunk and flags for review if confidence is below threshold.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sourceFile: reqStr(),
+    assignedCategory: reqStr(),
+    confidence: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

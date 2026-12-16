@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishHoneypot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactCount: {
-      displayName: 'ArtifactCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,6 +29,12 @@ export namespace publishHoneypot {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,29 +47,35 @@ export namespace publishHoneypot {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    publicationId: {
-      displayName: 'PublicationId';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    publishedAt: {
-      displayName: 'PublishedAt';
+    probeCount: {
+      displayName: 'ProbeCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    publicationDate: {
+      displayName: 'PublicationDate';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    residencyRegion: {
-      displayName: 'ResidencyRegion';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    scannerCount: {
+      displayName: 'ScannerCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,47 +89,43 @@ export namespace publishHoneypot {
       nullable: false;
       type: 'string';
     };
-    workflowRunId: {
-      displayName: 'WorkflowRunId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Initiates the Cloudflare honeypot publication workflow respecting residency boundaries per ADR-0006.
+   * Promotes a honeypot publication from draft to published state, validating the egress-permitted gate and validation digest.
    */
   export interface Params {
-    readonly artifactCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly publicationId: ActionParam.PrimitiveType<'string'>;
+    readonly probeCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly publicationDate: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly residencyRegion?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly scannerCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly workflowRunId: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates the Cloudflare honeypot publication workflow respecting residency boundaries per ADR-0006.
+     * Promotes a honeypot publication from draft to published state, validating the egress-permitted gate and validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishHoneypot.Params,
@@ -132,29 +140,30 @@ export namespace publishHoneypot {
 }
 
 /**
- * Initiates the Cloudflare honeypot publication workflow respecting residency boundaries per ADR-0006.
+ * Promotes a honeypot publication from draft to published state, validating the egress-permitted gate and validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} artifactCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} publicationId
- * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
- * @param {ActionParam.PrimitiveType<"string">} [residencyRegion]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} probeCount
+ * @param {ActionParam.PrimitiveType<"timestamp">} publicationDate
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} scannerCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} workflowRunId
  */
 export interface publishHoneypot extends ActionDefinition<publishHoneypot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishHoneypot';
-    description: 'Initiates the Cloudflare honeypot publication workflow respecting residency boundaries per ADR-0006.';
+    description: 'Promotes a honeypot publication from draft to published state, validating the egress-permitted gate and validation digest.';
     displayName: 'Publish Honeypot';
     modifiedEntities: {
       HoneypotPublication: {

@@ -18,22 +18,25 @@ import type {
 
 export namespace PhishingCampaign {
   export type PropertyKeys =
-    | 'campaignId'
-    | 'campaignType'
+    | 'campaignEnd'
+    | 'campaignName'
+    | 'campaignStart'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deliveryChannel'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'firstObserved'
     | 'governanceStatus'
     | 'impersonatedBrand'
-    | 'isGftdRelated'
-    | 'publicationId'
-    | 'sampleCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'severityLevel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly campaignInfrastructures: MaliciousInfrastructure.ObjectSet;
+    readonly infrastructureRecords: MaliciousInfrastructure.ObjectSet;
     readonly publicationRecord: $SingleLinkAccessor<HoneypotPublication>;
   }
 
@@ -41,15 +44,27 @@ export namespace PhishingCampaign {
     /**
      *   property status: active
      *
-     *   display name: 'CampaignId'
+     *   display name: 'CampaignEnd'
      */
-    readonly campaignId: $PropType['string'];
+    readonly campaignEnd: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CampaignType'
+     *   display name: 'CampaignName'
      */
-    readonly campaignType: $PropType['string'] | undefined;
+    readonly campaignName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CampaignStart'
+     */
+    readonly campaignStart: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,21 +74,27 @@ export namespace PhishingCampaign {
     /**
      *   property status: active
      *
+     *   display name: 'DeliveryChannel'
+     */
+    readonly deliveryChannel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EntityId'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'FirstObserved'
+     *   display name: 'ExecutionMode'
      */
-    readonly firstObserved: $PropType['timestamp'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,21 +110,21 @@ export namespace PhishingCampaign {
     /**
      *   property status: active
      *
-     *   display name: 'IsGftdRelated'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isGftdRelated: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublicationId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly publicationId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SampleCount'
+     *   display name: 'SeverityLevel'
      */
-    readonly sampleCount: $PropType['integer'] | undefined;
+    readonly severityLevel: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +158,16 @@ export interface PhishingCampaign extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PhishingCampaign';
-  primaryKeyApiName: 'campaignId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PhishingCampaign.ObjectSet;
     props: PhishingCampaign.Props;
     linksType: PhishingCampaign.Links;
     strictProps: PhishingCampaign.StrictProps;
-    requiredProps: 'campaignId';
+    requiredProps: 'entityId';
     apiName: 'PhishingCampaign';
-    description: 'A tracked phishing or smishing campaign with associated infrastructure, brand impersonation targets, and classification results.';
+    description: 'A coordinated phishing operation tracked across brand-impersonation clusters, SMS-smishing waves, and email-gateway phishing events.';
     displayName: 'Phishing Campaign';
     icon: {
       type: 'blueprint';
@@ -155,31 +176,43 @@ export interface PhishingCampaign extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      campaignInfrastructures: $ObjectMetadata.Link<MaliciousInfrastructure, true>;
+      infrastructureRecords: $ObjectMetadata.Link<MaliciousInfrastructure, true>;
       publicationRecord: $ObjectMetadata.Link<HoneypotPublication, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'campaignId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CampaignId'
+       *   display name: 'CampaignEnd'
        */
-      campaignId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      campaignEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CampaignType'
+       *   display name: 'CampaignName'
        */
-      campaignType: $PropertyDef<'string', 'nullable', 'single'>;
+      campaignName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CampaignStart'
+       */
+      campaignStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,21 +222,27 @@ export interface PhishingCampaign extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DeliveryChannel'
+       */
+      deliveryChannel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EntityId'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FirstObserved'
+       *   display name: 'ExecutionMode'
        */
-      firstObserved: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,21 +258,21 @@ export interface PhishingCampaign extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsGftdRelated'
+       *   display name: 'OntologyVerificationState'
        */
-      isGftdRelated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublicationId'
+       *   display name: 'RepositoryAnchorId'
        */
-      publicationId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SampleCount'
+       *   display name: 'SeverityLevel'
        */
-      sampleCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      severityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +288,7 @@ export interface PhishingCampaign extends $ObjectTypeDefinition {
     };
     rid: 'ri.PhishingCampaign';
     status: 'ACTIVE';
-    titleProperty: 'campaignId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +298,7 @@ export const PhishingCampaign = {
   type: 'object',
   apiName: 'PhishingCampaign',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'campaignId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PhishingCampaign',

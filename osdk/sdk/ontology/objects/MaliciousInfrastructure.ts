@@ -1,10 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CertificateTransparencyWatch } from './CertificateTransparencyWatch.js';
 import type { PhishingCampaign } from './PhishingCampaign.js';
+import type { CertificateTransparencyWatch } from './CertificateTransparencyWatch.js';
 import type { ClassificationResult } from './ClassificationResult.js';
-import type { MaturityAssessment } from './MaturityAssessment.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,55 +21,49 @@ import type {
 
 export namespace MaliciousInfrastructure {
   export type PropertyKeys =
-    | 'assessmentId'
-    | 'campaignId'
+    | 'canonicalTargetId'
+    | 'confidenceScore'
     | 'createdAt'
-    | 'domainName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'firstSeen'
     | 'governanceStatus'
-    | 'ipAddress'
-    | 'isActive'
+    | 'indicatorType'
+    | 'isActivelyMalicious'
     | 'lastSeen'
-    | 'resultId'
-    | 'riskScore'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assessedEntity: $SingleLinkAccessor<MaturityAssessment>;
     readonly campaignRecord: $SingleLinkAccessor<PhishingCampaign>;
-    readonly infrastructureRecord: $SingleLinkAccessor<ClassificationResult>;
-    readonly watchedInfrastructures: CertificateTransparencyWatch.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly classificationRecord: $SingleLinkAccessor<ClassificationResult>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly watchRecord: $SingleLinkAccessor<CertificateTransparencyWatch>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssessmentId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assessmentId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CampaignId'
+     *   display name: 'ConfidenceScore'
      */
-    readonly campaignId: $PropType['string'] | undefined;
+    readonly confidenceScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DomainName'
-     */
-    readonly domainName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,15 +97,15 @@ export namespace MaliciousInfrastructure {
     /**
      *   property status: active
      *
-     *   display name: 'IpAddress'
+     *   display name: 'IndicatorType'
      */
-    readonly ipAddress: $PropType['string'] | undefined;
+    readonly indicatorType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsActivelyMalicious'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isActivelyMalicious: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -120,15 +115,15 @@ export namespace MaliciousInfrastructure {
     /**
      *   property status: active
      *
-     *   display name: 'ResultId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly resultId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RiskScore'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly riskScore: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -171,7 +166,7 @@ export interface MaliciousInfrastructure extends $ObjectTypeDefinition {
     strictProps: MaliciousInfrastructure.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MaliciousInfrastructure';
-    description: 'A tracked domain, IP, or hosting entity identified as part of adversarial infrastructure through passive DNS, CT monitoring, or phishing analysis.';
+    description: 'A tracked piece of attacker-controlled infrastructure (domain, IP, or hosting node) identified through passive DNS, CT logs, or honeypot sweeps.';
     displayName: 'Malicious Infrastructure';
     icon: {
       type: 'blueprint';
@@ -180,16 +175,17 @@ export interface MaliciousInfrastructure extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assessedEntity: $ObjectMetadata.Link<MaturityAssessment, false>;
       campaignRecord: $ObjectMetadata.Link<PhishingCampaign, false>;
-      infrastructureRecord: $ObjectMetadata.Link<ClassificationResult, false>;
-      watchedInfrastructures: $ObjectMetadata.Link<CertificateTransparencyWatch, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      classificationRecord: $ObjectMetadata.Link<ClassificationResult, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      watchRecord: $ObjectMetadata.Link<CertificateTransparencyWatch, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -198,27 +194,21 @@ export interface MaliciousInfrastructure extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssessmentId'
+       *   display name: 'CanonicalTargetId'
        */
-      assessmentId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CampaignId'
+       *   display name: 'ConfidenceScore'
        */
-      campaignId: $PropertyDef<'string', 'nullable', 'single'>;
+      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DomainName'
-       */
-      domainName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -252,15 +242,15 @@ export interface MaliciousInfrastructure extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IpAddress'
+       *   display name: 'IndicatorType'
        */
-      ipAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      indicatorType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsActivelyMalicious'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActivelyMalicious: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -270,15 +260,15 @@ export interface MaliciousInfrastructure extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ResultId'
+       *   display name: 'OntologyVerificationState'
        */
-      resultId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RiskScore'
+       *   display name: 'RepositoryAnchorId'
        */
-      riskScore: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

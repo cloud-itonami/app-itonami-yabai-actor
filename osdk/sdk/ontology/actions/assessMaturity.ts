@@ -11,16 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace assessMaturity {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    adrComplianceCount: {
+      displayName: 'AdrComplianceCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    adrTotalCount: {
+      displayName: 'AdrTotalCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     assessmentDate: {
       displayName: 'AssessmentDate';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    assessmentId: {
-      displayName: 'AssessmentId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -35,6 +47,12 @@ export namespace assessMaturity {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,28 +65,28 @@ export namespace assessMaturity {
       nullable: false;
       type: 'string';
     };
-    isPassing: {
-      displayName: 'IsPassing';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    maturityScore: {
-      displayName: 'MaturityScore';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    radicleMirrorStatus: {
-      displayName: 'RadicleMirrorStatus';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    targetEntityId: {
-      displayName: 'TargetEntityId';
+    overallScore: {
+      displayName: 'OverallScore';
       multiplicity: false;
       nullable: false;
+      type: 'double';
+    };
+    radicleMirrorSynced: {
+      displayName: 'RadicleMirrorSynced';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,28 +104,34 @@ export namespace assessMaturity {
   };
 
   /**
-   * Runs the maturity fitness function against a tracked entity and records the radicle-mirror alignment status.
+   * Runs the radicle fitness function to compute an overall maturity score and check ADR compliance across all tracked ADRs.
    */
   export interface Params {
+    readonly adrComplianceCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly adrTotalCount?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly assessmentDate: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly assessmentId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPassing?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly maturityScore: ActionParam.PrimitiveType<'double'>;
+    readonly overallScore: ActionParam.PrimitiveType<'double'>;
 
-    readonly radicleMirrorStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly radicleMirrorSynced?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly targetEntityId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace assessMaturity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the maturity fitness function against a tracked entity and records the radicle-mirror alignment status.
+     * Runs the radicle fitness function to compute an overall maturity score and check ADR compliance across all tracked ADRs.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: assessMaturity.Params,
@@ -132,29 +156,32 @@ export namespace assessMaturity {
 }
 
 /**
- * Runs the maturity fitness function against a tracked entity and records the radicle-mirror alignment status.
+ * Runs the radicle fitness function to compute an overall maturity score and check ADR compliance across all tracked ADRs.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} adrComplianceCount
+ * @param {ActionParam.PrimitiveType<"integer">} [adrTotalCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} assessmentDate
- * @param {ActionParam.PrimitiveType<"string">} assessmentId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPassing]
- * @param {ActionParam.PrimitiveType<"double">} maturityScore
- * @param {ActionParam.PrimitiveType<"string">} [radicleMirrorStatus]
- * @param {ActionParam.PrimitiveType<"string">} targetEntityId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} overallScore
+ * @param {ActionParam.PrimitiveType<"boolean">} [radicleMirrorSynced]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface assessMaturity extends ActionDefinition<assessMaturity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'assessMaturity';
-    description: 'Runs the maturity fitness function against a tracked entity and records the radicle-mirror alignment status.';
+    description: 'Runs the radicle fitness function to compute an overall maturity score and check ADR compliance across all tracked ADRs.';
     displayName: 'Assess Maturity';
     modifiedEntities: {
       MaturityAssessment: {

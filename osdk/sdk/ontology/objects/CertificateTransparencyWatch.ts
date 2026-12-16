@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MaliciousInfrastructure } from './MaliciousInfrastructure.js';
+import type { MaturityAssessment } from './MaturityAssessment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +18,40 @@ import type {
 
 export namespace CertificateTransparencyWatch {
   export type PropertyKeys =
+    | 'anomalyRatio'
+    | 'canonicalTargetId'
     | 'certificateCount'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'feedName'
     | 'governanceStatus'
-    | 'isWorldwide'
     | 'lastTick'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'watchId'
-    | 'watchWindow';
+    | 'watchPeriod'
+    | 'watchSource';
 
   export interface Links {
-    readonly watchRecord: $SingleLinkAccessor<MaliciousInfrastructure>;
+    readonly assessmentRecord: $SingleLinkAccessor<MaturityAssessment>;
+    readonly detectedIndicators: MaliciousInfrastructure.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AnomalyRatio'
+     */
+    readonly anomalyRatio: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,7 +75,7 @@ export namespace CertificateTransparencyWatch {
      *
      *   display name: 'EntityId'
      */
-    readonly entityId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -69,27 +85,27 @@ export namespace CertificateTransparencyWatch {
     /**
      *   property status: active
      *
-     *   display name: 'FeedName'
-     */
-    readonly feedName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsWorldwide'
-     */
-    readonly isWorldwide: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LastTick'
      */
     readonly lastTick: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -105,15 +121,15 @@ export namespace CertificateTransparencyWatch {
     /**
      *   property status: active
      *
-     *   display name: 'WatchId'
+     *   display name: 'WatchPeriod'
      */
-    readonly watchId: $PropType['string'];
+    readonly watchPeriod: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'WatchWindow'
+     *   display name: 'WatchSource'
      */
-    readonly watchWindow: $PropType['string'] | undefined;
+    readonly watchSource: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -135,17 +151,17 @@ export interface CertificateTransparencyWatch extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CertificateTransparencyWatch';
-  primaryKeyApiName: 'watchId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CertificateTransparencyWatch.ObjectSet;
     props: CertificateTransparencyWatch.Props;
     linksType: CertificateTransparencyWatch.Links;
     strictProps: CertificateTransparencyWatch.StrictProps;
-    requiredProps: 'watchId';
+    requiredProps: 'entityId';
     apiName: 'CertificateTransparencyWatch';
-    description: 'A monitored certificate transparency feed entry tracking new or revoked certificates for adversarial domains.';
-    displayName: 'CT Watch Record';
+    description: 'A monitored certificate-transparency feed or watch entry tracking new TLS certificates issued for suspicious or newly registered domains.';
+    displayName: 'CT Watch';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,18 +169,31 @@ export interface CertificateTransparencyWatch extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      watchRecord: $ObjectMetadata.Link<MaliciousInfrastructure, false>;
+      assessmentRecord: $ObjectMetadata.Link<MaturityAssessment, false>;
+      detectedIndicators: $ObjectMetadata.Link<MaliciousInfrastructure, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'watchId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AnomalyRatio'
+       */
+      anomalyRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,7 +217,7 @@ export interface CertificateTransparencyWatch extends $ObjectTypeDefinition {
        *
        *   display name: 'EntityId'
        */
-      entityId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,27 +227,27 @@ export interface CertificateTransparencyWatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FeedName'
-       */
-      feedName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsWorldwide'
-       */
-      isWorldwide: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LastTick'
        */
       lastTick: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,19 +263,19 @@ export interface CertificateTransparencyWatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WatchId'
+       *   display name: 'WatchPeriod'
        */
-      watchId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      watchPeriod: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'WatchWindow'
+       *   display name: 'WatchSource'
        */
-      watchWindow: $PropertyDef<'string', 'nullable', 'single'>;
+      watchSource: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.CertificateTransparencyWatch';
     status: 'ACTIVE';
-    titleProperty: 'watchId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +285,7 @@ export const CertificateTransparencyWatch = {
   type: 'object',
   apiName: 'CertificateTransparencyWatch',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'watchId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CertificateTransparencyWatch',
